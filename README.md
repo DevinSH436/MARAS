@@ -1,6 +1,6 @@
-# Academic Assistant (MajorCode)
+# MARAS — Multi Agent Research Assistant
 
-A Streamlit + FastAPI student assistant for JIIT that combines the college web portal with a local LLM (Ollama).
+MARAS is a Streamlit + FastAPI student assistant for JIIT that combines the college web portal with a local LLM (Ollama).
 
 ## Features
 

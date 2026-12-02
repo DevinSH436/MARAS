@@ -81,7 +81,7 @@ CHAT_MEM: dict = {}
 CHATS_MEM: dict = {}
 
 # --- FastAPI app ---
-app = FastAPI(title="Academic Assistant API")
+app = FastAPI(title="MARAS API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,

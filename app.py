@@ -22,7 +22,7 @@ from ollama_client import (
 )
 
 # ---------- Streamlit setup ----------
-st.set_page_config(page_title="Academic Assistant", layout="wide")
+st.set_page_config(page_title="MARAS", layout="wide")
 
 def do_rerun():
     if hasattr(st, "rerun"):
@@ -182,7 +182,7 @@ def _finish_login(user_id: str, portal):
 
 
 def login_page():
-    st.title("Academic Assistant — Login")
+    st.title("MARAS — Login")
     st.caption("Sign in with your JIIT webportal roll number and password.")
     live = st.session_state.get("live_captcha")
     with st.form("login_form", clear_on_submit=False):
@@ -384,7 +384,7 @@ FINAL_SYNTH_PROMPT = (
 
 # =========================
 # Layout
-st.title("Academic Assistant")
+st.title("MARAS — Multi Agent Research Assistant")
 tabs = st.tabs(["Dashboard", "AI Chat", "Research Assistant (Files)", "Research Paper Recommender","Exam Planner"])
 
 # ======== DASHBOARD (unchanged, but wrapped in card style) ========
@@ -766,7 +766,7 @@ with tabs[3]:
         }
 
         sess = requests.Session()
-        sess.headers.update({"User-Agent": "AcademicAssistant/1.0"})
+        sess.headers.update({"User-Agent": "MARAS/1.0"})
         retry = Retry(total=3, backoff_factor=1.0, status_forcelist=[429, 500, 502, 503, 504], respect_retry_after_header=True)
         sess.mount("http://", HTTPAdapter(max_retries=retry))
         sess.mount("https://", HTTPAdapter(max_retries=retry))
