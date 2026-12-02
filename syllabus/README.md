@@ -1,1 +1,1 @@
-﻿Place syllabus PDFs here (e.g. 2025_Sem7-BT-CSE.pdf). The Exam Planner loads 2025_Sem7-BT-CSE.pdf automatically; others can be uploaded in the app.
+﻿Put syllabus PDFs here. The Exam Planner loads every PDF in this folder automatically. sample_syllabus.pdf is demo data.

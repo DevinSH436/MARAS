@@ -865,23 +865,25 @@ with tabs[4]:
     st.markdown(
         """
         This planner reads syllabus PDFs kept locally and creates a date-by-date study plan for one or more exams.
-        - Default syllabus location: `syllabus/2025_Sem7-BT-CSE.pdf` (next to `app.py`)
+        - Every PDF in the `syllabus/` folder (next to `app.py`) is loaded automatically.
         - You can also upload one or more syllabus PDFs below.
         """
     )
-    DEFAULT_SYLLABUS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "syllabus", "2025_Sem7-BT-CSE.pdf")
+    SYLLABUS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "syllabus")
 
     uploaded_local = st.file_uploader("Upload additional syllabus PDF (optional, local only)", type=["pdf"], accept_multiple_files=True)
 
     available_files = []  # [{"name": str, "data": bytes}]
-    if os.path.exists(DEFAULT_SYLLABUS_PATH):
-        with open(DEFAULT_SYLLABUS_PATH, "rb") as fh:
-            available_files.append({"name": os.path.basename(DEFAULT_SYLLABUS_PATH), "data": fh.read()})
+    if os.path.isdir(SYLLABUS_DIR):
+        for fname in sorted(os.listdir(SYLLABUS_DIR)):
+            if fname.lower().endswith(".pdf"):
+                with open(os.path.join(SYLLABUS_DIR, fname), "rb") as fh:
+                    available_files.append({"name": fname, "data": fh.read()})
     for f in uploaded_local or []:
         available_files.append({"name": f.name, "data": f.getvalue()})
 
     if not available_files:
-        st.warning("No syllabus PDFs found. Upload one above (or place it at `syllabus/2025_Sem7-BT-CSE.pdf`).")
+        st.warning("No syllabus PDFs found. Upload one above or put PDFs in the `syllabus/` folder.")
         st.stop()
 
     @st.cache_data(show_spinner="Reading syllabus PDF...")
@@ -1064,7 +1066,7 @@ with tabs[4]:
         text = read_pdf_text_from_bytes(f["data"])
         parsed_map = build_syllabi_from_pdf_text(text)
         for k, v in parsed_map.items():
-            v.setdefault("source_file", f["name"])
+            v["source_file"] = f["name"]
             key = k
             suffix = 1
             while key in syllabi:

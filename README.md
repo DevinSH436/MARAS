@@ -1,46 +1,75 @@
-# MARAS — Multi Agent Research Assistant
+# MARAS 🎓🤖
 
-MARAS is a Streamlit + FastAPI student assistant for JIIT that combines the college web portal with a local LLM (Ollama).
+**Multi Agent Research Assistant: a private, local-first AI study and research copilot for university students,** built with FastAPI, Streamlit and local LLMs on [Ollama](https://ollama.com).
 
-## Features
+MARAS brings a student's academic life into one dashboard. It pulls **attendance and SGPA/CGPA** from the college web portal and runs specialised LLM roles on top: a **Tutor**, a **Research Summarizer**, a **Paper Recommender** and an **Exam Planner**. Each one has its own system prompt, context strategy and output format. Everything runs **on your own machine**: no API keys, and your notes and chats never leave the laptop.
 
-| Tab | What it does | Needs |
+![AI Chat](docs/screenshots/02-ai-chat.jpg)
+
+| Assistant | What it does | Under the hood |
 |---|---|---|
-| **Login** | Sign in with your JIIT webportal roll number/password (via [`pyjiit`](https://pypi.org/project/pyjiit/)). Falls back to a live captcha if the built-in one is rejected. **"Continue without portal"** lets you use the AI tabs even if portal login is broken. | JIIT portal |
-| **Dashboard → Attendance** | Per-semester attendance cards with progress bars, average, count of subjects under 75%, CSV export. | JIIT portal |
-| **Dashboard → GPA** | SGPA/CGPA trend chart, per-semester table, CSV export. | JIIT portal |
-| **AI Chat** | Tutor-style chat with multiple named chats and persisted history (MongoDB, optional AES-GCM encryption at rest; in-memory if Mongo is absent). | Ollama |
-| **Research Assistant** | Upload PDF / PPTX / TXT (or paste text) → chunked map-reduce summary → download as Markdown. Offline extractive summary if Ollama is down. | Ollama (optional) |
-| **Paper Recommender** | Searches arXiv for a topic and has the LLM explain the area and suggest a reading order. | Internet, Ollama |
-| **Exam Planner** | Parses syllabus PDFs into courses/modules and builds a day-by-day study plan up to each exam date; can auto-select your registered subjects. CSV export. | Syllabus PDF |
+| 🧑‍🏫 **Tutor** | Answers study questions with a short summary, step-by-step explanation, example, common pitfalls and further reading | Multi-turn chat memory per conversation, structured-answer system prompt, model picker |
+| 📄 **Research Summarizer** | Turns a PDF, PPTX or pasted paper into a report: summary, problem, methods, results, strengths and limitations, next steps | Text extraction (pypdf, python-pptx) → overlapping chunks → **map-reduce summarization** → Markdown export |
+| 🔎 **Paper Recommender** | Finds the latest papers on any topic and explains the field, why each paper matters and a reading order | **arXiv API** search with retry/backoff → LLM synthesis grounded in the fetched abstracts |
+| 🗓️ **Exam Planner** | Reads syllabus PDFs and builds a day-by-day study plan up to each exam | Rule-based syllabus parser (course codes, modules, topics) → workload-weighted scheduling → CSV export |
+| 📊 **Student Dashboard** | Attendance per subject with < 75% alerts, SGPA/CGPA trend chart | JIIT web portal via [`pyjiit`](https://pypi.org/project/pyjiit/), pandas, matplotlib |
 
-The backend (`server.py`) also exposes a REST API, including `/portal/*` endpoints (login, semesters, attendance, GPA) for use by other clients.
+---
 
-## Project layout
+## ✨ Highlights
+
+- **100% local LLM inference** with Ollama (tested with `qwen3.5:4b`; works with Llama 3, Mistral, Gemma…). Reasoning models are called with `think: false` so they don't use up the token budget on hidden thinking.
+- **Map-reduce summarization** of long documents: each ~1.8k-character chunk is summarized separately, then synthesized into one report. This works within small context windows.
+- **Stateful and stateless LLM calls are kept separate.** Tutor chats keep per-conversation history, while summarizer and recommender calls are one-shot and never leak into your chat memory.
+- **Encrypted chat history**: messages are stored in **MongoDB** with optional **AES-GCM encryption at rest** (up to 256-bit keys). Without MongoDB it falls back to in-memory storage, so it runs anywhere.
+- **Graceful degradation**:
+  - Ollama down → offline extractive summaries and helpful fallback replies.
+  - Portal down → **guest mode** with all AI features still available.
+  - Captcha rejected → a live captcha challenge.
+- **REST API** (FastAPI + OpenAPI docs at `/docs`): chat, streaming chat, chat sessions, history, plus `/portal/*` endpoints for login, semesters, attendance and GPA.
+
+## 📸 Screenshots
+
+| Research Summarizer (map-reduce report) | Paper Recommender (arXiv + LLM) |
+|---|---|
+| ![Research summary](docs/screenshots/03-research-summary.jpg) | ![Paper recommender](docs/screenshots/04-paper-recommender.jpg) |
+| **Exam Planner (syllabus PDF → study plan)** | **Login (portal or guest mode)** |
+| ![Exam planner](docs/screenshots/05-exam-planner.jpg) | ![Login](docs/screenshots/01-login.jpg) |
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    UI["Streamlit UI<br/>app.py"] -->|REST| API["FastAPI backend<br/>server.py"]
+    UI -->|pyjiit| PORTAL["College web portal<br/>attendance · GPA"]
+    UI -->|HTTP| ARXIV["arXiv API"]
+    API -->|/api/chat| OLLAMA["Ollama<br/>local LLM"]
+    API --> MONGO[("MongoDB<br/>AES-GCM encrypted chats")]
+    API -->|/portal/*| PORTAL
+```
 
 ```
-app.py           Streamlit UI (all tabs)
-server.py        FastAPI backend: /api/chat, /api/chat-stream, /api/chats, /api/history, /api/health
-portal_api.py    FastAPI router mounted at /portal (JIIT portal via pyjiit)
-ollama_client.py File text extraction, Ollama model listing, offline fallbacks
-syllabus/        Put syllabus PDFs here (e.g. 2025_Sem7-BT-CSE.pdf) – optional
+app.py           Streamlit UI: dashboard, tutor chat, summarizer, recommender, exam planner
+server.py        FastAPI: /api/chat, /api/chat-stream, /api/chats, /api/history, /api/health
+portal_api.py    FastAPI router at /portal (portal login, semesters, attendance, GPA)
+ollama_client.py PDF/PPTX text extraction, Ollama model discovery, offline fallbacks
+syllabus/        Syllabus PDFs for the exam planner (a demo syllabus is included)
+docs/screenshots App screenshots
 ```
 
-## Setup
+## 🚀 Quick start
 
-Requires Python 3.10+ and [Ollama](https://ollama.com/). MongoDB is optional.
+Needs Python 3.10+ and [Ollama](https://ollama.com). MongoDB is optional.
 
 ```powershell
+ollama pull qwen3.5:4b
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env   # then edit if needed
-ollama pull llama3        # or any model; pick it in the sidebar
+copy .env.example .env      # optional: Mongo URL, encryption key, default model
 ```
 
-## Run
-
-Two terminals:
+Run the backend and the UI in two terminals:
 
 ```powershell
 uvicorn server:app --port 8000
@@ -50,10 +79,27 @@ uvicorn server:app --port 8000
 streamlit run app.py
 ```
 
-Open http://localhost:8501.
+Open http://localhost:8501, then sign in with your portal credentials or click **Continue without portal** to use the AI features only. Pick your model in the sidebar.
 
-## Notes
+### Configuration (`.env`)
 
-- **Portal login:** the JIIT portal's API is reverse-engineered by `pyjiit`; if JIIT changes it, login can break. Use "Continue without portal" to keep using the AI features, and try `pip install -U pyjiit`.
-- The model selected in the sidebar is used for all AI calls.
-- Without MongoDB, chats are kept in the backend's memory and disappear when it restarts.
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama server |
+| `MODEL` | `llama3` | Backend default model (the UI's picker overrides it) |
+| `MONGO_URL` | `mongodb://localhost:27017` | Persistent chat history (in-memory if unreachable) |
+| `ENCRYPTION_KEY` | *(empty)* | urlsafe-base64 16/24/32-byte key enables AES-GCM at rest |
+| `API_BASE` | `http://localhost:8000` | Where the UI finds the backend |
+
+## 🧰 Tech stack
+
+**AI / LLM:** Ollama · local LLMs (Qwen, Llama 3) · prompt engineering · map-reduce summarization · role-specialised assistants
+**Backend:** Python · FastAPI · Pydantic v2 · httpx (async) · Uvicorn · REST + streaming responses
+**Data & storage:** MongoDB (PyMongo) · AES-GCM (cryptography) · pandas · matplotlib
+**Documents & research:** pypdf · python-pptx · arXiv API · feedparser
+**Frontend:** Streamlit
+
+## ⚠️ Notes
+
+- The college portal integration uses the community `pyjiit` library, which reverse-engineers the portal's API. If the portal changes, login can break; guest mode keeps every AI feature working.
+- The included `syllabus/sample_syllabus.pdf` is demo data.

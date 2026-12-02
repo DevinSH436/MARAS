@@ -253,6 +253,7 @@ def _ollama_payload(req: ChatReq, messages: list[ChatMsg], stream: bool) -> dict
         "model": req.model or MODEL,
         "messages": [m.model_dump() for m in messages],
         "stream": stream,
+        "think": False,  # reasoning models (qwen3, deepseek-r1) otherwise spend the token budget on hidden thinking
         "options": {
             "temperature": req.temperature if req.temperature is not None else 0.15,
             "num_predict": req.maxTokens or 600,

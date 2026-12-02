@@ -51,7 +51,8 @@ def list_local_ollama_models(timeout: float = 3.0) -> list[str]:
     try:
         r = requests.get(f"{OLLAMA_URL}/api/tags", timeout=timeout)
         r.raise_for_status()
-        return [m["name"] for m in r.json().get("models", []) if m.get("name")]
+        names = [m["name"] for m in r.json().get("models", []) if m.get("name")]
+        return [n for n in names if "embed" not in n.lower()]  # embedding models can't chat
     except Exception:
         return []
 

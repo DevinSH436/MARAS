@@ -345,6 +345,7 @@ async def portal_chat(body: PortalChatRequest):
         "model": body.model or DEFAULT_MODEL,
         "messages": messages,
         "stream": False,
+        "think": False,
         "options": {
             "temperature": body.temperature or 0.15,
             "num_predict": body.maxTokens or 600,
