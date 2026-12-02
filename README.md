@@ -93,11 +93,11 @@ Open http://localhost:8501, then sign in with your portal credentials or click *
 
 ## 🧰 Tech stack
 
-**AI / LLM:** Ollama · local LLMs (Qwen, Llama 3) · prompt engineering · map-reduce summarization · role-specialised assistants
-**Backend:** Python · FastAPI · Pydantic v2 · httpx (async) · Uvicorn · REST + streaming responses
-**Data & storage:** MongoDB (PyMongo) · AES-GCM (cryptography) · pandas · matplotlib
-**Documents & research:** pypdf · python-pptx · arXiv API · feedparser
-**Frontend:** Streamlit
+- **AI / LLM:** Ollama · local LLMs (Qwen, Llama 3) · prompt engineering · map-reduce summarization · role-specialised assistants
+- **Backend:** Python · FastAPI · Pydantic v2 · httpx (async) · Uvicorn · REST + streaming responses
+- **Data & storage:** MongoDB (PyMongo) · AES-GCM (cryptography) · pandas · matplotlib
+- **Documents & research:** pypdf · python-pptx · arXiv API · feedparser
+- **Frontend:** Streamlit
 
 ## ⚠️ Notes
 
